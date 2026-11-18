@@ -600,7 +600,7 @@ end
 function resolved_fluxes(model, u, v, w, θ)
     deviation(a) = a - Field(Average(a, dims=(1, 2)))
     w′ = deviation(w)
-    flux(a) = Average(@at((Center, Center, Face), deviation(a) * w′), dims=(1, 2))
+    flux(a) = Average(w′ * deviation(a), dims=(1, 2))   # a binary operation sits at its first operand's location: w faces
     fluxes = (; wu = flux(u), wv = flux(v), wθ = flux(θ))
     for (name, (c, _)) in water_species(model)          # vapor and every water mass fraction: ⟨w′q′⟩
         fluxes = merge(fluxes, NamedTuple{(Symbol("w", name),)}((flux(c),)))
