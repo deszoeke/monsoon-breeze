@@ -1,4 +1,4 @@
-# Status (updated 2026-10-30)
+# Status (updated 2026-12-29)
 
 Read this first when picking the work back up. Details: `nan_investigation.md` (what failed and
 why), `one_moment_microphysics.md` (the switch from P3), `breeze_internals.md` (what we learned in
@@ -101,7 +101,7 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
   Cluster: `git pull`, delete the root `Manifest.toml`, `Pkg.instantiate()` on each architecture.
   The one-moment ctl0 ran on 0.12.1; its branches will run 0.13 if submitted after the update.
 
-## Plotting (2026-10-28, updated 2026-10-30)
+## Plotting (2026-10-28, updated 2026-12-29)
 
 - Everything is in `plots/`: `plotter.jl` (readers and a few helpers; including it only defines
   them), `plot_profs.ipynb`, `plots.ipynb`, and its own environment (`plots/Project.toml`:
@@ -138,6 +138,16 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
 - Used on the one-moment ctl0 (cluster notebook). Snow ~0.04 g/kg above 8 km: units checked (mass fraction
   ρqˢⁿ/ρᵣ, kg/kg moist air, plotted in g/kg); not a #1124 issue (that PR is θˡⁱ thermodynamics).
   Open: compare snow with cloud ice, and check for rain well above 0 °C.
+- **Flux and water-budget plots (2026-12-29)** in `plots/plot_profs.ipynb`, "Vertical fluxes and the water budget",
+  for `run/test_flux` (run completed, with the flux outputs in `_profiles.nc`). The cells are written but not yet
+  recorded as run on its output, so there are no findings yet.
+  - Cells: flux profiles averaged over the last ~day (total water, resolved water by species, θ, momentum); budgets of
+    total water and vapor (g/kg/day: storage, flux convergences, residual) with the column budget (mm/day);
+    time–height resolved water flux and sedimentation (mm/day).
+  - Total water is `qv + qcl + qr + qi + qwi` in P3 (`qi` excludes `qwi`; rime `qf` is part of `qi`).
+  - Density is hydrostatic from 1010 hPa at z = 0, since the file has none. The lowest cell is left out of the budget
+    plot because `F_qv_sfc` is only in `_surface.nc`; evaporation is implied from column storage + precipitation.
+  - Check: the total-water residual should be small (`F_*_sed` is an upwind estimate, not Breeze's scheme).
 - **CM1 diagnostics ported (2026-11-11, untested on real output)** from `../cm1-out` (PyPlot, CM1 NetCDF),
   plotted with PythonPlot in `plots/diag.ipynb`; computations in `plots/diag.jl`, thermodynamics in
   `plots/thermo.jl` (`qs`, `Nsq_moist_add`, hydrostatic pressure; from cm1-out `Thermo.jl`, no Breeze).
