@@ -58,6 +58,28 @@ here for plot iteration; the repository's main session handles the model, runs a
 - Every function in `plotter.jl` has a docstring with its signatures; keep them current. Match the
   comment density and naming of the file; small targeted edits that keep the user's changes.
 
+## Figure style
+
+The user's preferences for every figure; use them from the start in new ones.
+
+- **Panels** in a figure are the same size and fill most of it.
+- **Legends** go below the panels, close to them, and must not set the panel width or take half the
+  height (Makie's default in a row below the axes):
+  `Legend(fig[2, j], ax; tellwidth = false, tellheight = true, valign = :top, framevisible = false, labelsize = 16)`,
+  then `rowgap!(fig.layout, 1, 4)`.
+- **No grid lines** in line plots (`xgridvisible = false, ygridvisible = false`); a thin zero line instead:
+  `vlines!(ax, 0; color = :black, linewidth = 0.5)`.
+- **Text never overlaps** other text: wrap long axis labels, with units on the second line (`"water flux\n(mm/day)"`).
+- **Subscripts** in labels: `rich("θ", subscript("li"))`. Unicode subscripts (ₗᵢ) don't render; `$_{li}$` is not
+  Julia string syntax.
+- **Shared z axis:** y labels and ticks only on the leftmost panel (`hideydecorations!(ax)` on the others).
+- **Color:** a term or species keeps its color across the panels of a figure.
+- **Units** are the same, and labelled the same way, in panels meant to be compared.
+- **Budgets** show every physical term as its own curve (e.g. evaporation − condensation in the vapor budget);
+  never leave a known term inside storage or the residual. Say in a comment how terms are signed.
+- **Fixing a figure:** change only the figure the user names, find the cause in its layout, and keep the
+  user's figure size. Don't enlarge figures or restyle others.
+
 ## Notebook
 
 - Two notebooks: `plot_profs.ipynb` needs only the small `_profiles.nc` files (runs on the Mac

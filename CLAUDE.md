@@ -20,3 +20,6 @@ package's source changed), then query `--graph graphify-breeze/graphify-out/grap
   such as Breeze's `ext/BreezeCloudMicrophysicsExt/` are read from the installed package
   directory (`graphify-<name>/SOURCE_DIR`).
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## Plotting
+Before writing or changing a plot, read `plots/CLAUDE.md`; follow its "Figure style" section.
