@@ -11,7 +11,7 @@ The CM1 EKAMSAT monsoon-convection case in Breeze.jl: 1024×512×58, Δx = 500 m
 mixed-phase one-moment microphysics, RRTMGP, 4 days on one A100 (`aerosmith`, partition
 `ceoas-gpu`).
 
-## Control run `run/ekamsat-ctl0` (2026-10-28)
+## One-moment control run, now `run/one-moment/ekamsat-ctl0` (2026-10-28)
 
 - GH200, Breeze 0.12.1 (our PR branch, includes upstream #1066). Failed twice with NaN at ~12 h
   (iteration ~4767), with and without `sedimentation_cfl`/`bounded_advection`: snow went to
@@ -33,7 +33,7 @@ mixed-phase one-moment microphysics, RRTMGP, 4 days on one A100 (`aerosmith`, pa
   commented-out examples removed (README "Writing a new experiment" has them).
 - Old run copies of the driver keep working; new runs need a fresh copy to get the new settings.
 
-## Run plan (2026-10-28)
+## One-moment run plan (2026-10-28; runs now in `run/one-moment/`)
 
 The run drivers are tracked in git (`run/*/monsoon_convection.jl`; the rest of `run/` is
 ignored), all in the new driver format with `implicit_rain_sink = false`, `debug_nan = false`,
@@ -55,9 +55,15 @@ ignored), all in the new driver format with `implicit_rain_sink = false`, `debug
 
 ## P3 runs (2026-10-30)
 
-The P3 tree is the current experiment; output goes to `run/ekamsat-p3-*` on the cluster.
+**Names (2026-12-30):** all experiments now use P3, so `-p3` is dropped: `run/ekamsat-p3-<name>` is now
+`run/ekamsat-<name>`. The one-moment runs of the same names are in `run/one-moment/`. Git moves only the drivers;
+in each checkout with output, with no job running or queued in these directories, after `git pull`:
 
-- `ekamsat-p3-ctl0` finished at 2 days. Its driver now has `restart = true`; don't resubmit it.
+    for d in run/ekamsat-p3-*; do mv -n "$d"/* "${d/-p3/}/" && rmdir "$d"; done
+
+The P3 tree is the current experiment; output goes to `run/ekamsat-*` on the cluster.
+
+- `ekamsat-ctl0` finished at 2 days. Its driver now has `restart = true`; don't resubmit it.
 - The four branches started from its 2-day checkpoint (GH200) and stopped at the 6 h wall limit,
   checkpointing 10 min before. They were resubmitted with a 12 h limit (`monsoon_job.sh`).
 - All four resumed from their own checkpoints (`restart_checkpoint = :latest`).
@@ -80,19 +86,19 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
   (`FieldError: type NamedTuple has no field ρqᶜⁱ`, Mac test). P3 also needs `ρnʳ, ρqⁱ, ρnⁱ, ρqᶠ,
   ρbᶠ, ρqʷⁱ`, which the checkpoint lacks. Converting would need assumed particle sizes for the
   number concentrations; not done.
-- **Drivers** (tracked): `run/ekamsat-p3-ctl0`, `-p3-ctl2`, `-p3-moisten1000-850`,
-  `-p3-moisten850-650`, `-p3-moisten650-440`, copies of the one-moment drivers with
-  `microphysics = :p3`; the branches have `restart_checkpoint = "../ekamsat-p3-ctl0"`.
+- **Drivers** (tracked): `run/ekamsat-ctl0`, `-ctl2`, `-moisten1000-850`,
+  `-moisten850-650`, `-moisten650-440`, copies of the one-moment drivers with
+  `microphysics = :p3`; the branches have `restart_checkpoint = "../ekamsat-ctl0"`.
 - **Order**, as for the one-moment tree:
-  1. `ekamsat-p3-ctl0` from rest (`restart = false`), 2 days. After its first start, set
+  1. `ekamsat-ctl0` from rest (`restart = false`), 2 days. After its first start, set
      `restart = true` so resubmissions continue from its latest checkpoint.
-  2. When p3-ctl0 has stopped at 2 days, submit the four branches (7 days), e.g. with
-     `sbatch --dependency=afterok:<p3-ctl0 job id>`.
+  2. When ctl0 has stopped at 2 days, submit the four branches (7 days), e.g. with
+     `sbatch --dependency=afterok:<ctl0 job id>`.
   3. After each branch's first start, set its `restart_checkpoint = :latest`.
 - **Test** (Mac CPU, 2026-10-29): a P3 small-test control ran to 1 h, and a moistening branch
   restarted from its checkpoint (iteration 422) and ran to 2 h, no errors. The small test forms no
   condensate in 2 h (its 1 h state matches the one-moment run), so P3's processes are not yet
-  exercised; the GPU small test and the first hours of p3-ctl0 are the real check. P3 is still
+  exercised; the GPU small test and the first hours of ctl0 are the real check. P3 is still
   marked "not production ready" in the driver.
 - **Breeze 0.13 / Oceananigans 0.116.1** (registered; includes our PR #1105): the dev link to
   `../Breeze.jl` is removed from `Project.toml` `[sources]`; `MonsoonConvection/Project.toml`
@@ -247,7 +253,7 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
   above 900 hPa (~1021 m), held at its 900 hPa value below. SST = lowest air T + `sst_offset`
   (1 K; may be too warm, as in CM1).
 - Spin-up: the control runs 2 days with no source (`stop_time = 2days`). Each experiment branches
-  from its 2-day checkpoint (`restart_checkpoint = "../ekamsat-ctl0"`, see "Run plan") with
+  from its 2-day checkpoint (`restart_checkpoint = "../ekamsat-ctl0"`, see "One-moment run plan") with
   `vapor_source_rate` (kg/kg/day; vapor only, no heating; constant, horizontally uniform) in one
   `vapor_source_layer`: (1000, 850), (850, 650) or (650, 440) hPa. A new directory starts fresh
   NetCDF files at the restart time.

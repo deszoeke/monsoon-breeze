@@ -6,7 +6,7 @@
 # In plot_profs.ipynb and plots.ipynb, from the repository:
 #     using Pkg; Pkg.activate("plots")
 #     using Revise; includet("plotter.jl")
-#     p = read_profiles("run/ekamsat-p3-ctl0")      # NamedTuple: p.t, p.z, p.qv, ... arrays
+#     p = read_profiles("run/ekamsat-ctl0")      # NamedTuple: p.t, p.z, p.qv, ... arrays
 # The plots environment (plots/Project.toml) needs `Pkg.instantiate()` once on each machine.
 #
 # Output files (MonsoonConvection.build_simulation), "monsoon_convection" prefix:
