@@ -73,6 +73,16 @@ The P3 tree is the current experiment; output goes to `run/ekamsat-*` on the clu
   Oceananigans counts run time from `run!`, so ~8 min of setup used up the 10 min margin. Fixed:
   the driver sets it again just before `run_simulation!`. Recovery: delete the truncated file;
   the restart then uses the previous hourly checkpoint, which is still there.
+- **New `ekamsat-ctl2` (2026-12-30):** the flux run `run/test_flux` (no vapor source, 2–7 d, complete) is now
+  `run/ekamsat-ctl2`; flux diagnostics are on by default. The earlier ctl2, without fluxes, is kept in
+  `run/no-flux/ekamsat-ctl2` (not tracked). moisten1000-850 and moisten650-440
+  also have the fluxes, 2–7 d; the Mac copy of moisten850-650 is still the old one (to 3.9 d, no fluxes).
+  In each checkout with output, after the `-p3` move above, with no job running or queued there:
+
+      mkdir -p run/no-flux/ekamsat-ctl2
+      mv -n run/ekamsat-ctl2/monsoon_convection_* run/no-flux/ekamsat-ctl2/ &&
+          mv -n run/test_flux/* run/ekamsat-ctl2/ && rmdir run/test_flux
+
 - P3 output names differ from one-moment: `qcl qr nr qi ni qf bf qwi qv` (plus
   `surface_temperature`); no `qci`, `qsn`. `qi` is total ice, `qf` rime mass, `bf` rime volume,
   `qwi` liquid on ice, `n*` numbers per kg of moist air.
@@ -130,7 +140,7 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
 - On the Mac: `plots/fetch_profiles.sh [run ...]` rsyncs the small `_profiles.nc` (~300 KB) from
   the cluster into the local `run/<name>/` (default: the P3 tree). Read-only, safe while runs write;
   output stays git-ignored.
-- **P3 branches, first look** (time–height sections, 2.04 to ~4 d, changes since 2.04 d; numbers read off
+- **P3 branches, first look** (ctl2 here is the earlier run, now `run/no-flux/ekamsat-ctl2`; time–height sections, 2.04 to ~4 d, changes since 2.04 d; numbers read off
   the plots; `p3_summary` in `plots/plot_profs.ipynb` computes them (max Δqᵛ and its height, ΔT, ice, rime/ice
   at 10–12 km, rain top), run it to replace these):
   - ctl2: qᵛ +0.7 g/kg at 4–8 km, slight drying below 2 km; T +0.5 K at 0–6 km, a cool band at 7–8 km.
@@ -145,7 +155,7 @@ The experiment tree is redone with P3 microphysics (`microphysics = :p3`), on Br
   ρqˢⁿ/ρᵣ, kg/kg moist air, plotted in g/kg); not a #1124 issue (that PR is θˡⁱ thermodynamics).
   Open: compare snow with cloud ice, and check for rain well above 0 °C.
 - **Flux and water-budget plots (2026-12-29)** in `plots/plot_profs.ipynb`, "Vertical fluxes and the water budget",
-  for `run/test_flux` (run completed, with the flux outputs in `_profiles.nc`). The cells are written but not yet
+  for `run/ekamsat-ctl2`, formerly `run/test_flux` (run completed, with the flux outputs in `_profiles.nc`). The cells are written but not yet
   recorded as run on its output, so there are no findings yet.
   - Cells: flux profiles averaged over the last ~day (total water, resolved water by species, θ, momentum); budgets of
     total water and vapor (g/kg/day: storage, flux convergences, residual) with the column budget (mm/day);
